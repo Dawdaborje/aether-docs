@@ -1,0 +1,481 @@
+{
+  "basePath": "/v",
+  "current": {
+    "id": "0.2.0",
+    "label": "v0.2.0",
+    "status": "stable"
+  },
+  "versions": [
+    {
+      "id": "0.1.0",
+      "label": "v0.1.0",
+      "status": "deprecated",
+      "message": "You are viewing documentation for Aether v0.1.0. Switch to v0.2.0 for the latest kernel and plugin architecture.",
+      "sidebar": {
+        "/guide/architecture/": [
+          {
+            "title": "Configuration",
+            "collapsible": true,
+            "items": [
+              {
+                "title": "Configure and run Aether",
+                "to": "/guide/architecture/running/"
+              },
+              {
+                "title": "Database",
+                "to": "/guide/architecture/database/"
+              },
+              {
+                "title": "Settings",
+                "to": "/guide/architecture/settings/"
+              },
+              {
+                "title": "Themes and navigation",
+                "to": "/guide/architecture/themes/"
+              },
+              {
+                "title": "Media storage",
+                "to": "/guide/architecture/media/"
+              },
+              {
+                "title": "Scheduler",
+                "to": "/guide/architecture/scheduler/"
+              },
+              {
+                "title": "Logging",
+                "to": "/guide/architecture/logging/"
+              },
+              {
+                "title": "Localization",
+                "to": "/guide/architecture/localization/"
+              },
+              {
+                "title": "Cache",
+                "to": "/guide/architecture/cache/"
+              }
+            ]
+          },
+          {
+            "title": "Architecture",
+            "collapsible": true,
+            "items": [
+              {
+                "title": "Architecture Overview",
+                "to": "/guide/architecture/overview/"
+              },
+              {
+                "title": "Visitors, public pages and the audit trail",
+                "to": "/guide/architecture/access/"
+              },
+              {
+                "title": "Streaming AI results",
+                "to": "/guide/architecture/ai-streaming/"
+              },
+              {
+                "title": "AI (language models)",
+                "to": "/guide/architecture/ai/"
+              },
+              {
+                "title": "API tokens, record API and webhooks",
+                "to": "/guide/architecture/api_and_webhooks/"
+              },
+              {
+                "title": "Audit chain: tamper-evident audit",
+                "to": "/guide/architecture/audit_chain/"
+              },
+              {
+                "title": "Auth hardening: second factor, passkeys, SAML",
+                "to": "/guide/architecture/auth_hardening/"
+              },
+              {
+                "title": "Automation: rules that act, assignment, repeats, notifications, approvals",
+                "to": "/guide/architecture/automation/"
+              },
+              {
+                "title": "Aether Kernel Design",
+                "to": "/guide/architecture/backend_or_kernel/"
+              },
+              {
+                "title": "Caching layer (cache::)",
+                "to": "/guide/architecture/cache/"
+              },
+              {
+                "title": "Chatter",
+                "to": "/guide/architecture/chatter/"
+              },
+              {
+                "title": "Communication: email, SMS and other messages",
+                "to": "/guide/architecture/communication/"
+              },
+              {
+                "title": "Custom pages: panes, live data and plugin layouts",
+                "to": "/guide/architecture/custom_pages/"
+              },
+              {
+                "title": "Customization: overlays and hooks",
+                "to": "/guide/architecture/customization/"
+              },
+              {
+                "title": "Aether Database design",
+                "to": "/guide/architecture/database/"
+              },
+              {
+                "title": "Deduplication: finding records that are the same thing",
+                "to": "/guide/architecture/deduplication/"
+              },
+              {
+                "title": "Universal document viewer",
+                "to": "/guide/architecture/document_viewer/"
+              },
+              {
+                "title": "Events between plugins",
+                "to": "/guide/architecture/events/"
+              },
+              {
+                "title": "Federation: governed exchange between organizations",
+                "to": "/guide/architecture/federation/"
+              },
+              {
+                "title": "Field encryption with customer-held keys",
+                "to": "/guide/architecture/field_encryption/"
+              },
+              {
+                "title": "Aether Web UI Design",
+                "to": "/guide/architecture/frontend/"
+              },
+              {
+                "title": "Closing the framework gaps: roadmap",
+                "to": "/guide/architecture/gaps_roadmap/"
+              },
+              {
+                "title": "Guided tours",
+                "to": "/guide/architecture/guided_tours/"
+              },
+              {
+                "title": "History: versions, point-in-time reads and undo",
+                "to": "/guide/architecture/history/"
+              },
+              {
+                "title": "Import and export",
+                "to": "/guide/architecture/import_export/"
+              },
+              {
+                "title": "Inbound mail",
+                "to": "/guide/architecture/inbound_mail/"
+              },
+              {
+                "title": "Kernel improvements",
+                "to": "/guide/architecture/kernel_improvements/"
+              },
+              {
+                "title": "Localization (i18n)",
+                "to": "/guide/architecture/localization/"
+              },
+              {
+                "title": "Logging",
+                "to": "/guide/architecture/logging/"
+              },
+              {
+                "title": "Magic links",
+                "to": "/guide/architecture/magic_links/"
+              },
+              {
+                "title": "Mantle",
+                "to": "/guide/architecture/mantle/"
+              },
+              {
+                "title": "Media storage",
+                "to": "/guide/architecture/media/"
+              },
+              {
+                "title": "Meetings: a built-in video server (SFU)",
+                "to": "/guide/architecture/meet_sfu/"
+              },
+              {
+                "title": "Models",
+                "to": "/guide/architecture/models/"
+              },
+              {
+                "title": "Notifications",
+                "to": "/guide/architecture/notifications/"
+              },
+              {
+                "title": "Document parsing (OCR)",
+                "to": "/guide/architecture/ocr/"
+              },
+              {
+                "title": "Organizations and the Apps launcher",
+                "to": "/guide/architecture/organizations/"
+              },
+              {
+                "title": "Plugin loading",
+                "to": "/guide/architecture/plugin_loading/"
+              },
+              {
+                "title": "Aether plugin design",
+                "to": "/guide/architecture/plugin_or_addon/"
+              },
+              {
+                "title": "Plugin author tutorial",
+                "to": "/guide/architecture/plugin_tutorial/"
+              },
+              {
+                "title": "Print templates and PDF",
+                "to": "/guide/architecture/print/"
+              },
+              {
+                "title": "Queries: filters, counts and aggregates",
+                "to": "/guide/architecture/queries/"
+              },
+              {
+                "title": "Realtime: WebSocket, topics and presence",
+                "to": "/guide/architecture/realtime/"
+              },
+              {
+                "title": "Record and field rules",
+                "to": "/guide/architecture/rules/"
+              },
+              {
+                "title": "Running Aether",
+                "to": "/guide/architecture/running/"
+              },
+              {
+                "title": "The scheduler: background jobs and recurring tasks",
+                "to": "/guide/architecture/scheduler/"
+              },
+              {
+                "title": "Settings",
+                "to": "/guide/architecture/settings/"
+              },
+              {
+                "title": "Sharing records",
+                "to": "/guide/architecture/sharing/"
+              },
+              {
+                "title": "System health",
+                "to": "/guide/architecture/system_health/"
+              },
+              {
+                "title": "Theme breaking points",
+                "to": "/guide/architecture/theme_gaps/"
+              },
+              {
+                "title": "Themes, layouts and navigation",
+                "to": "/guide/architecture/themes/"
+              },
+              {
+                "title": "Uninstalling plugins and what happens to their data",
+                "to": "/guide/architecture/uninstall/"
+              },
+              {
+                "title": "Verification: static checks, previews and upgrade safety",
+                "to": "/guide/architecture/verification/"
+              },
+              {
+                "title": "More views and saved reports",
+                "to": "/guide/architecture/views_reports/"
+              },
+              {
+                "title": "File watches: telling a plugin that a file arrived",
+                "to": "/guide/architecture/watch/"
+              }
+            ]
+          }
+        ],
+        "/guide/": [
+          {
+            "title": "Getting Started",
+            "collapsible": true,
+            "items": [
+              {
+                "title": "Aether Official Documentation",
+                "to": "/guide/introduction/"
+              },
+              {
+                "title": "Prerequisite",
+                "to": "/guide/prerequisites/"
+              },
+              {
+                "title": "Get started",
+                "to": "/guide/quick-start/"
+              }
+            ]
+          },
+          {
+            "title": "Configuration",
+            "collapsible": true,
+            "items": [
+              {
+                "title": "Configure and run Aether",
+                "to": "/guide/architecture/running/"
+              },
+              {
+                "title": "Database",
+                "to": "/guide/architecture/database/"
+              },
+              {
+                "title": "Settings",
+                "to": "/guide/architecture/settings/"
+              },
+              {
+                "title": "Themes and navigation",
+                "to": "/guide/architecture/themes/"
+              },
+              {
+                "title": "Media storage",
+                "to": "/guide/architecture/media/"
+              },
+              {
+                "title": "Scheduler",
+                "to": "/guide/architecture/scheduler/"
+              },
+              {
+                "title": "Logging",
+                "to": "/guide/architecture/logging/"
+              },
+              {
+                "title": "Localization",
+                "to": "/guide/architecture/localization/"
+              },
+              {
+                "title": "Cache",
+                "to": "/guide/architecture/cache/"
+              }
+            ]
+          },
+          {
+            "title": "Plugin Authoring",
+            "collapsible": true,
+            "items": [
+              {
+                "title": "Aether Plugin Documentation",
+                "to": "/guide/plugins/"
+              },
+              {
+                "title": "Plugin commands (the command line)",
+                "to": "/guide/plugins/cli-commands/"
+              },
+              {
+                "title": "Kernel commands",
+                "to": "/guide/plugins/commands/"
+              },
+              {
+                "title": "UI components",
+                "to": "/guide/plugins/components/"
+              },
+              {
+                "title": "Emoji packs",
+                "to": "/guide/plugins/emoji/"
+              },
+              {
+                "title": "GIF packs",
+                "to": "/guide/plugins/gifs/"
+              },
+              {
+                "title": "Lua plugins",
+                "to": "/guide/plugins/lua/"
+              },
+              {
+                "title": "Pages and data",
+                "to": "/guide/plugins/pages/"
+              },
+              {
+                "title": "Rhai plugins",
+                "to": "/guide/plugins/rhai/"
+              },
+              {
+                "title": "Chapter 0: Set up",
+                "to": "/guide/plugins/tutorial/00-set-up/"
+              },
+              {
+                "title": "Chapter 1: Hello, plugin",
+                "to": "/guide/plugins/tutorial/01-hello/"
+              },
+              {
+                "title": "Chapter 2: A model",
+                "to": "/guide/plugins/tutorial/02-a-model/"
+              },
+              {
+                "title": "Chapter 3: A list and a form",
+                "to": "/guide/plugins/tutorial/03-list-and-form/"
+              },
+              {
+                "title": "Chapter 4: A detail page",
+                "to": "/guide/plugins/tutorial/04-detail-page/"
+              },
+              {
+                "title": "Chapter 5: Permissions",
+                "to": "/guide/plugins/tutorial/05-permissions/"
+              },
+              {
+                "title": "Chapter 6: A rule",
+                "to": "/guide/plugins/tutorial/06-rule/"
+              },
+              {
+                "title": "Chapter 7: Code",
+                "to": "/guide/plugins/tutorial/07-code/"
+              },
+              {
+                "title": "Chapter 8: Reacting",
+                "to": "/guide/plugins/tutorial/08-events-and-schedule/"
+              },
+              {
+                "title": "Chapter 9: Translate and theme",
+                "to": "/guide/plugins/tutorial/09-translate/"
+              },
+              {
+                "title": "Chapter 10: Check and ship",
+                "to": "/guide/plugins/tutorial/10-ship/"
+              },
+              {
+                "title": "Chapter 11: Where next",
+                "to": "/guide/plugins/tutorial/11-next/"
+              },
+              {
+                "title": "Appendix: the same plugin in Rust",
+                "to": "/guide/plugins/tutorial/12-in-rust/"
+              },
+              {
+                "title": "Plugin author tutorial",
+                "to": "/guide/plugins/tutorial/"
+              },
+              {
+                "title": "Document viewers",
+                "to": "/guide/plugins/viewers/"
+              }
+            ]
+          },
+          {
+            "title": "Other Documentation",
+            "collapsible": true,
+            "items": [
+              {
+                "title": "Aether Bridges",
+                "to": "/guide/bridges/"
+              },
+              {
+                "title": "Aether Desk",
+                "to": "/guide/desk/"
+              },
+              {
+                "title": "Build plugins with an LLM (MCP)",
+                "to": "/guide/mcp/"
+              },
+              {
+                "title": "SDKs",
+                "to": "/guide/sdk/"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "content": {
+    "include": [
+      "src/routes/**"
+    ],
+    "exclude": [],
+    "shared": []
+  }
+}

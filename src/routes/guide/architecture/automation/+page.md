@@ -1,0 +1,190 @@
+---
+title: "Automation: rules that act, assignment, repeats, notifications, approvals"
+description: "A business wants to say \"when a deal is won, notify finance and create an invoice draft\", \"assign new tickets in turn to the support team\", \"repeat this invoice every month\", \"a purchase over 5 000…"
+section: architecture
+status: proposal
+order: 70
+---
+**Status: proposal, nothing built.** The open choices were decided on 2026-12-08; see the last section.
+
+A business wants to say "when a deal is won, notify finance and create an invoice draft", "assign new tickets in turn
+to the support team", "repeat this invoice every month", "a purchase over 5 000 needs two approvals". Today each
+plugin writes this in code with [events](/guide/architecture/events/) and the [scheduler](/guide/architecture/scheduler/). This page makes it **data an
+administrator can read, change, test and switch off**, with the same safety as the rest of the kernel.
+
+## One file per model
+
+`automations/<model>.json` in the plugin (organizations can add their own through [Customization](/guide/architecture/customization/)):
+
+```json
+{
+  "model": "ticket",
+  "automations": [
+    { "name": "assign_round_robin",
+      "on": { "create": true },
+      "when": { "assignee": { "null": true } },
+      "do": [ { "assign": { "field": "assignee", "from": "role:helpdesk.agent", "strategy": "round_robin" } } ] },
+    { "name": "escalate_overdue",
+      "on": { "schedule": { "every": "15m" } },
+      "when": { "status": { "ne": "closed" }, "due": { "lt": "$now" } },
+      "do": [ { "notify": { "to": "$record.team.lead", "template": "overdue" } },
+              { "set": { "priority": "high" } } ] }
+  ]
+}
+```
+
+## Triggers (`on`)
+
+`create`, `update` (optionally `fields: [..]` or `to: { state: "won" }`), `delete`, a workflow `transition`, an
+`event` from another plugin (`crm.lead_won`), `schedule` (cron or `every`, evaluated over matching records), and
+`manual` (a button). Triggers come from the write transaction's outbox, not from polling, so none is missed and none
+runs twice.
+
+## Conditions (`when`)
+
+The filter language of [Queries](/guide/architecture/queries/), with `$record`, `$old` (value before the change), `$now`, `$actor`. One
+language for rules, queries, automations and views.
+
+## Actions (`do`)
+
+| Action | Does |
+|---|---|
+| `set` | change fields on the record (goes through the normal write: checks, rules, workflow) |
+| `create` | create a record in any model the plugin may write |
+| `call` | run an [action a plugin offers](#actions-plugins-offer): `{ "call": "<plugin>.<action>", "with": { .. } }` |
+| `notify` | in-app, email or SMS using a [template](#templates) |
+| `assign` | pick a user: `round_robin`, `least_loaded` (fewest open records matching a filter), `by_field` |
+| `webhook` | send a [webhook](/guide/architecture/api_and_webhooks/) |
+| `approve` | start an approval (below) |
+| `repeat` | schedule a copy of this record (below) |
+
+Each action runs as a scheduler job under the **plugin's grants and the automation's declared acting role**, never
+silently as an administrator. Every run is recorded.
+
+## Actions plugins offer
+
+A plugin lists the functions automations may call as `[[automation_action]]` entries in `plugin.toml`, the way
+`[[ai_tool]]` offers functions to the assistant:
+
+```toml
+[[automation_action]]
+name = "create_invoice_draft"
+function = "create_invoice_draft"
+input = "schemas/invoice_draft_input.json"   # JSON Schema of `with`
+capability = "invoice::create"
+effects = ["money"]                          # "money" | "message"; feeds cost caps and change control
+```
+
+- Only listed functions can be called; `with` is checked against `input` when the plugin loads (values such as
+  `$record.customer` are checked by the type of the field they name).
+- An automation may call another plugin's action only if that plugin is in its `dependencies` (as `plugins::call`
+  requires) and its automation identity holds the action's `capability`.
+- The built-in actions (`set`, `notify`, `assign`, ...) are the kernel's own entries in the same list, so a future
+  editor shows one catalogue.
+- An author who wants a different workflow ships their own automations over the same actions; an administrator
+  switches the original ones off per organization. There is no overriding another plugin's automations.
+- Steps do not pass results to each other yet (no `$steps.<name>.result`); that is added when a real plugin needs it.
+
+## Assignment
+
+`round_robin` and `least_loaded` keep a small counter per (automation, pool) so concurrent creates are fair; a pool
+can respect availability (a user's out-of-office flag or a [calendar](https://github.com/Dawdaborje/aether/blob/main/docs/plugin/pages.md) entry). If nobody
+qualifies the record is left unassigned and an alert is raised, not skipped.
+
+## Repeats (auto-repeat)
+
+```json
+{ "repeat": { "every": "1 month", "on_day": 1, "until": "2027-12-31", "copy": ["customer","lines"], "reset": { "status": "draft" } } }
+```
+
+Creates the next record from the current one on schedule, through the same write path, with a `repeat_of` link. Pausing
+or ending is one flag; a missed run is caught up or skipped by a setting (`catch_up`, as the scheduler does).
+
+## Approvals
+
+Approvals extend [workflow](/guide/architecture/rules/#workflow-states-and-the-moves-between-them) instead of replacing it. A transition may
+require an approval step:
+
+```json
+{ "name": "approve", "from": ["submitted"], "to": "approved",
+  "approval": { "approvers": [ { "role": "finance.manager" }, { "field": "owner.manager" } ],
+                "mode": "all", "min": 2, "timeout": "3d", "on_timeout": "escalate" } }
+```
+
+The record stays in `submitted` with an open **approval request** until the quorum answers; the last approval performs the
+transition inside its own transaction, with all the usual guards. Approvers get a notification and a task list; they
+can approve, reject (with a reason) or delegate. Everything is in the record's chatter and the audit. Conditions
+choose the chain (`when: { amount: { gt: 5000 } }` adds a second step). An approver cannot approve what they created
+(separation of duties, on by default).
+
+## Templates
+
+Message templates are data: `templates/<name>.json` with per-language subject and body, using the same placeholders as
+[print templates](/guide/architecture/print/) (`{{record.name}}`, `{{actor.name}}`, formatted per the recipient's locale). The mail
+and SMS go through `communication::send`, the in-app one through [notifications](/guide/architecture/notifications/).
+
+## Safety and testing
+
+- **Loops**: an automation's own write can trigger others up to a depth of 4 (as events do); a run that would repeat
+  the same (automation, record, state) in one chain is stopped and logged.
+- **Limits**: records per run, actions per hour per organization, per-run time.
+- **Dry run**: `automation::simulate { name, record_or_filter }` shows which records match and what each action would do,
+  and executes nothing. [Verification](/guide/architecture/verification/) uses it for change previews.
+- **Static checks**: a condition naming a missing field, a `set` that the workflow forbids, or an unreachable
+  automation is refused when the plugin loads.
+- **Run log**: `automation_runs` with trigger, record, outcome, duration; failures retry like jobs and then notify the owner.
+- Administrators can switch an automation off per organization without editing the plugin.
+
+## Commands
+
+| Command | Capability | Does |
+|---|---|---|
+| `automation::list` / `runs` | `automation::read` | definitions and recent runs |
+| `automation::run { name, record }` | `automation::run` | trigger a `manual` one |
+| `automation::simulate` | `automation::read` | dry run |
+| `automation::enable` / `disable` | `automation::manage` | per organization |
+| `approval::pending` / `answer` / `delegate` | `approval::answer` | approver side |
+
+## Settings and tables
+
+Settings: `automation.max_depth`, `automation.max_per_hour`, `automation.run_keep_days`. Tables: `automation_state`
+(enabled, counters), `automation_runs`, `approval_requests`, `approval_answers`, `repeat_series`.
+
+## Not in scope
+
+A drag-and-drop flow designer (the JSON is the model; a designer can be a Studio page over it later), arbitrary loops
+or variables (this is not a programming language; use a plugin function via `call`), cross-organization automation
+([Federation](/guide/architecture/federation/)).
+
+## Build order
+
+1. Outbox for triggers, `set`, `notify`, `call`, run log, dry run.
+2. Schedule triggers and `assign`.
+3. Templates.
+4. Approvals.
+5. Repeat.
+
+## Decisions
+
+Agreed 2026-12-08. The system is meant for companies whose controls must hold up in an audit, so each answer goes past
+the first proposal where that matters.
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Who do actions act as? | **An automation identity per plugin and organization, under a declared role.** Its rights are the plugin's grants narrowed by that role; an organization administrator may narrow them further, never widen them. Never the triggering person (a sales rep who wins a deal still gets the invoice draft without the right to create invoices) and never an implicit administrator. Every write is audited with the automation, its definition version, and the person or event that triggered it. |
+| 2 | Are approvals a separate engine? | **No, an extension of workflow transitions, with a real approval request.** It holds the steps, a quorum (N of M approvers), amount thresholds, delegation with an end date, and escalation when it waits too long. An approval is bound to the record version ([History](/guide/architecture/history/)): a change after approval voids it and asks again. |
+| 3 | Triggers: events or polling? | **Write outbox**, written in the same transaction as the record: a rolled-back write leaves no trigger, a crash loses none. Delivery is at least once; each run carries an idempotency key (automation, record, record version) so a retry never acts twice. |
+| 4 | Can an approver approve their own record? | **No, enforced by the kernel (segregation of duties).** The requester, the record's creator and its last editor cannot approve it; delegation to oneself or in a circle is refused; administrators get no bypass. An organization may relax this only through an audited setting, and every approval made under it is flagged in the audit log. |
+| 5 | Visual designer in the first release | **No; JSON first**, with load-time checks, `simulate`, the run log, and a read-only diagram of each automation in the admin screen. An editor can come later as a Studio page over the same JSON. |
+| 6 | How does `call` reach plugin code? (2026-12-08, later) | **Through declared actions only.** Plugins list `[[automation_action]]` entries with an input schema, a capability and their effects; `call` may name one of the plugin's own or one of a dependency's. No loops, branches or variables between steps; complex logic stays inside one plugin function. |
+
+Also decided:
+
+- **Definition versions**: each run records the version of the automation it ran; old versions stay readable.
+- **Change control**: enabling, disabling or changing an automation is audited; for automations that move money it can
+  itself require an approval.
+- **Time zones**: schedules run in the organization's time zone, with defined behaviour across daylight-saving changes.
+- **Failures**: a run that keeps failing goes to a dead-letter list, its owner is notified, and an administrator can
+  retry it by hand.
+- **Cost caps**: per-organization limits on actions that cost money or send messages (SMS, email, payments), on top of
+  `automation.max_per_hour`.

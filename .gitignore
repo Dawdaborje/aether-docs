@@ -28,3 +28,6 @@ project.inlang/cache/
 !.vscode/
 !.vscode/settings.json
 !.vscode/extensions.json
+
+
+dist/*
